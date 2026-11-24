@@ -1,0 +1,10 @@
+
+com.dogapp.AppFlowTest:.
+com.dogapp.LiveApiSmokeTest:.
+com.dogapp.RoomCrudTest:.
+
+Time: 14.33
+
+OK (3 tests)
+
+

@@ -135,6 +135,3 @@ abstract class FormFragment(private val editing: Boolean) : Fragment(R.layout.fr
     }
 }
 
-class NewFragment : FormFragment(false)
-
-class EditFragment : FormFragment(true)

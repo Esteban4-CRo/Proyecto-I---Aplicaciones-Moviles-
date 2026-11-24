@@ -11,3 +11,4 @@ tmp/
 captures/
 output/
 *.pdf
+!docs/DogApp_entrega.pdf
