@@ -1,0 +1,6 @@
+<?xml version="1.0" ?>
+<resources>
+    <style name="Theme.DogApp" parent="Base.Theme.DogApp">
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

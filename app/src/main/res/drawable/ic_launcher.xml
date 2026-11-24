@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="@color/charcoal"/>
+            <corners android:radius="20dp"/>
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_paw" android:top="14dp" android:bottom="14dp" android:left="14dp" android:right="14dp"/>
+</layer-list>

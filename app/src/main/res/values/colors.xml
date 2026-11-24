@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<resources>
+    <color name="charcoal">#222B31</color>
+    <color name="coral">#F05861</color>
+    <color name="purple">#7651AD</color>
+    <color name="ink">#202C3B</color>
+    <color name="muted">#626873</color>
+    <color name="white">#FFFFFF</color>
+    <color name="line">#D9DCE1</color>
+</resources>
