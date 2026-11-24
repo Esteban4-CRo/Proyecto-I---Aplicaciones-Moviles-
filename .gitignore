@@ -1,0 +1,13 @@
+.gradle/
+.kotlin/
+.idea/
+**/build/
+local.properties
+*.iml
+.venv/
+tmp/
+*.jks
+*.keystore
+captures/
+output/
+*.pdf
