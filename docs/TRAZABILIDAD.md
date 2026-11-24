@@ -16,7 +16,7 @@ Identificadores tomados del PDF de planificación; son referencias documentales,
 | MP1-40 | Jhoan Munoz Alzate | Pruebas JVM, Room y flujo de pantallas; biometría física pendiente |
 | MP1-41 | Esteban Campino Cadena | Revisión de pantallazos y capturas del emulador; hardware y accesibilidad pendientes |
 | MP1-42 | Juan Pablo Giraldo | Historial Git; gestión de Jira excluida por solicitud del usuario |
-| MP1-43 | Jhoan Munoz Alzate | Documento de entrega local; nombre oficial, enlace Jira y envío al campus pendientes |
+| MP1-43 | Jhoan Munoz Alzate | Entrega académica gestionada fuera del repositorio |
 
 ## Diferencias explícitas frente al documento
 

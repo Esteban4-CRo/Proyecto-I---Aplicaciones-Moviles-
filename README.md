@@ -94,5 +94,3 @@ Jira queda fuera de esta entrega por instrucción expresa. No se han creado, asi
 Capturas del emulador Android 14 con datos de prueba.
 
 <p><img src="docs/screenshots/files/01-login.png" width="210" alt="Login biométrico"> <img src="docs/screenshots/files/02-agenda.png" width="210" alt="Agenda de citas"> <img src="docs/screenshots/files/05-nueva-cita.png" width="210" alt="Formulario de nueva cita"></p>
-
-[Documento de entrega preparado](docs/DogApp_entrega.pdf). Completar los datos académicos pendientes antes de enviarlo.
