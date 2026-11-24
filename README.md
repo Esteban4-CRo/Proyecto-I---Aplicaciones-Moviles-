@@ -85,7 +85,7 @@ El APK se genera en `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions 
 
 La distribución de módulos sigue el documento de planificación: Samuel, base y login; Juan Pablo, Room y agenda; Gustavo, API y creación; Esteban, recursos y detalle; Jhoan, edición y pruebas. La correspondencia de tareas está en [docs/TRAZABILIDAD.md](docs/TRAZABILIDAD.md).
 
-Esta entrega se preparó con asistencia de Codex. Los metadatos de autor de los commits se configuraron con las identidades suministradas por el solicitante; el push se realiza desde la cuenta autorizada de Esteban4-CRo. Estos metadatos no acreditan por sí solos contribuciones personales ni autenticación en las otras cuentas. Cada integrante debe revisar y comprender su módulo antes de la sustentación.
+Esta entrega se preparó con asistencia de Codex. Los metadatos de autor de los commits se configuraron con los nombres y direcciones privadas noreply; el push se realiza desde la cuenta autorizada de Esteban4-CRo. Estos metadatos no acreditan por sí solos contribuciones personales ni autenticación en las otras cuentas. Cada integrante debe revisar y comprender su módulo antes de la sustentación.
 
 Jira queda fuera de esta entrega por instrucción expresa. No se han creado, asignado ni cerrado tareas allí. No se ha enviado ningún documento al campus virtual. El nombre oficial del equipo y los códigos faltantes deben completarse antes de la entrega académica.
 
