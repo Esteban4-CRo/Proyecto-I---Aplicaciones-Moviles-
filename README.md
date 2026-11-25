@@ -9,7 +9,7 @@ La aplicación permite ingresar con biometría, registrar pacientes, consultar s
 | Integrante | Código | GitHub |
 |---|---|---|
 | Esteban Campino Cadena | 2369228 | [Esteban4-CRo](https://github.com/Esteban4-CRo) |
-| Gustavo Salazar Urrutia | No suministrado | [Miuted-wakeup](https://github.com/Miuted-wakeup) |
+| Gustavo Salazar Urrutia | 2460579 | [Miuted-wakeup](https://github.com/Miuted-wakeup) |
 | Samuel Esteban Grajales | 2369226 | [saesgru1025-design](https://github.com/saesgru1025-design) |
 | Juan Pablo Giraldo | 2369214 | [pablg23](https://github.com/pablg23) |
 | Jhoan Munoz Alzate | 2369293 | [jhoanmunoz24](https://github.com/jhoanmunoz24) |
