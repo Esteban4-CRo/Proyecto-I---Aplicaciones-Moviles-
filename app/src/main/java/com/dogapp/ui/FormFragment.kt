@@ -3,8 +3,8 @@ package com.dogapp.ui
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
-import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
+import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -22,14 +22,22 @@ abstract class FormFragment(private val editing: Boolean) : Fragment(R.layout.fr
     private val model: FormViewModel by viewModels { DogViewModelFactory(repository()) }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val b = FragmentFormBinding.bind(view)
+        val b = DataBindingUtil.bind<FragmentFormBinding>(view)!!
         val id = if (editing) requireArguments().getLong("citaId") else 0L
-        b.toolbar.title.setText(if (editing) R.string.edit_title else R.string.new_title)
+        b.lifecycleOwner = viewLifecycleOwner
+        b.viewModel = model
+        b.editing = editing
+        b.citaId = id
+        b.isBusy = model.busy.value
+        b.isLoading = model.busy.value || model.loadingBreeds.value || model.loadingRecord.value
+        b.showRetry = !model.loadingBreeds.value && model.breeds.value.isEmpty()
+        b.onRetryClick =
+            View.OnClickListener {
+                model.loadBreeds()
+                model.initialize(id)
+            }
         b.toolbar.back.setOnClickListener { findNavController().popBackStack() }
-        b.caption.setText(if (editing) R.string.edit_hint else R.string.form_hint)
-        b.save.setText(if (editing) R.string.edit else R.string.save)
         b.save.setIconResource(if (editing) R.drawable.ic_edit else R.drawable.ic_save)
-        b.symptomLayout.isVisible = !editing
         b.symptom.setAdapter(
             ArrayAdapter(
                 requireContext(),
@@ -37,80 +45,46 @@ abstract class FormFragment(private val editing: Boolean) : Fragment(R.layout.fr
                 CitaValidation.symptoms,
             )
         )
-        fun updateButton() {
-            b.save.isEnabled =
-                model.ready.value &&
-                    !model.busy.value &&
-                    CitaValidation.required(
-                        model.nombre,
-                        model.raza,
-                        model.propietario,
-                        model.telefono,
-                    )
-        }
-        fun fill() {
-            b.name.setText(model.nombre)
+        fun fillNonTwoWay() {
             b.breed.setText(model.raza, false)
-            b.owner.setText(model.propietario)
-            b.phone.setText(model.telefono)
             b.symptom.setText(model.sintoma, false)
-            updateButton()
+            model.updateCanSave()
         }
-        fill()
-        b.name.doAfterTextChanged {
-            model.nombre = it.toString()
-            updateButton()
-        }
+        fillNonTwoWay()
         b.breed.doAfterTextChanged {
             model.raza = it.toString()
             b.breedLayout.error = null
-            updateButton()
-        }
-        b.owner.doAfterTextChanged {
-            model.propietario = it.toString()
-            updateButton()
-        }
-        b.phone.doAfterTextChanged {
-            model.telefono = it.toString()
-            updateButton()
         }
         b.symptom.setOnItemClickListener { _, _, _, _ -> model.sintoma = b.symptom.text.toString() }
-        b.retry.setOnClickListener {
-            model.loadBreeds()
-            model.initialize(id)
-        }
-        b.save.setOnClickListener { model.save(id) }
         model.initialize(id)
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { model.ready.collect { if (it) fill() } }
+                launch { model.ready.collect { if (it) fillNonTwoWay() } }
                 launch {
                     model.breeds.collect { list ->
                         b.breed.setAdapter(
                             PrefixBreedAdapter(requireContext(), list.map { it.label })
                         )
-                        b.retry.isVisible = list.isEmpty() && !model.loadingBreeds.value
+                        b.showRetry = list.isEmpty() && !model.loadingBreeds.value
                     }
                 }
                 launch {
                     model.loadingBreeds.collect {
-                        b.loading.isVisible = it || model.busy.value || model.loadingRecord.value
-                        b.retry.isVisible = !it && model.breeds.value.isEmpty()
+                        b.isLoading = it || model.busy.value || model.loadingRecord.value
+                        b.showRetry = !it && model.breeds.value.isEmpty()
                     }
                 }
                 launch {
                     model.loadingRecord.collect {
-                        b.loading.isVisible = it || model.busy.value || model.loadingBreeds.value
+                        b.isLoading = it || model.busy.value || model.loadingBreeds.value
                     }
                 }
                 launch {
                     model.busy.collect { busy ->
-                        b.loading.isVisible =
+                        b.isBusy = busy
+                        b.isLoading =
                             busy || model.loadingBreeds.value || model.loadingRecord.value
-                        listOf(b.name, b.breed, b.owner, b.phone, b.symptom, b.retry).forEach {
-                            it.isEnabled = !busy
-                        }
-                        updateButton()
+                        model.updateCanSave()
                     }
                 }
                 launch {
@@ -134,4 +108,3 @@ abstract class FormFragment(private val editing: Boolean) : Fragment(R.layout.fr
         }
     }
 }
-

@@ -41,7 +41,7 @@ Los formularios conservan su contenido al recrear la pantalla. Los botones de es
 ## Arquitectura
 
 ```text
-Fragments + ViewBinding + Navigation
+Fragments + DataBinding + Navigation
                  |
             ViewModels
                  |

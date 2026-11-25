@@ -2,6 +2,7 @@ package com.dogapp.ui
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -22,21 +23,27 @@ class CitaAdapter(private val onClick: (Long) -> Unit) :
     class Holder(val binding: ItemCitaBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, type: Int) =
-        Holder(ItemCitaBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+        Holder(
+            DataBindingUtil.inflate(
+                LayoutInflater.from(parent.context),
+                R.layout.item_cita,
+                parent,
+                false,
+            )
+        )
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
-        val cita = getItem(position)
+        val item = getItem(position)
         holder.binding.apply {
-            name.text = cita.nombre
-            symptom.text = cita.sintoma
-            turn.text = root.context.getString(R.string.turn, cita.id)
-            photo.load(cita.imagenUrl) {
+            cita = item
+            executePendingBindings()
+            photo.load(item.imagenUrl) {
                 crossfade(true)
                 placeholder(R.drawable.dog_head)
                 error(R.drawable.dog_head)
                 transformations(CircleCropTransformation())
             }
-            root.setOnClickListener { onClick(cita.id) }
+            root.setOnClickListener { onClick(item.id) }
         }
     }
 }

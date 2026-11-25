@@ -4,7 +4,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.core.os.bundleOf
-import androidx.core.view.isVisible
+import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -22,13 +22,16 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private val model: CitasViewModel by viewModels { DogViewModelFactory(repository()) }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val b = FragmentHomeBinding.bind(view)
+        val b = DataBindingUtil.bind<FragmentHomeBinding>(view)!!
+        b.lifecycleOwner = viewLifecycleOwner
+        b.isLoading = true
+        b.isEmpty = false
+        b.onAddClick = View.OnClickListener { findNavController().navigate(R.id.home_to_new) }
         val adapter = CitaAdapter { id ->
             findNavController().navigate(R.id.home_to_detail, bundleOf("citaId" to id))
         }
         b.list.layoutManager = LinearLayoutManager(requireContext())
         b.list.adapter = adapter
-        b.add.setOnClickListener { findNavController().navigate(R.id.home_to_new) }
         requireActivity()
             .onBackPressedDispatcher
             .addCallback(
@@ -43,9 +46,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     model.citas.collect { list ->
-                        b.loading.isVisible = list == null
-                        b.empty.isVisible = list?.isEmpty() == true
-                        b.count.text =
+                        b.isLoading = list == null
+                        b.isEmpty = list?.isEmpty() == true
+                        b.countText =
                             resources.getQuantityString(
                                 R.plurals.appointments,
                                 list?.size ?: 0,
@@ -57,7 +60,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 launch {
                     model.error.collect {
                         it?.let { message ->
-                            b.loading.isVisible = false
+                            b.isLoading = false
                             Snackbar.make(view, message, Snackbar.LENGTH_LONG).show()
                             model.error.value = null
                         }

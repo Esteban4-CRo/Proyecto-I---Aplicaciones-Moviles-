@@ -1,5 +1,7 @@
 package com.dogapp.viewmodel
 
+import androidx.lifecycle.MediatorLiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,28 +14,33 @@ import kotlinx.coroutines.launch
 
 class FormViewModel(private val repository: CitaRepository, private val saved: SavedStateHandle) :
     ViewModel() {
+    val nombreLive: MutableLiveData<String> = saved.getLiveData("nombre", "")
+    val propietarioLive: MutableLiveData<String> = saved.getLiveData("propietario", "")
+    val telefonoLive: MutableLiveData<String> = saved.getLiveData("telefono", "")
+
     var nombre: String
-        get() = saved["nombre"] ?: ""
+        get() = nombreLive.value ?: ""
         set(v) {
-            saved["nombre"] = v
+            if (nombreLive.value != v) nombreLive.value = v
         }
 
     var raza: String
         get() = saved["raza"] ?: ""
         set(v) {
             saved["raza"] = v
+            updateCanSave()
         }
 
     var propietario: String
-        get() = saved["propietario"] ?: ""
+        get() = propietarioLive.value ?: ""
         set(v) {
-            saved["propietario"] = v
+            if (propietarioLive.value != v) propietarioLive.value = v
         }
 
     var telefono: String
-        get() = saved["telefono"] ?: ""
+        get() = telefonoLive.value ?: ""
         set(v) {
-            saved["telefono"] = v
+            if (telefonoLive.value != v) telefonoLive.value = v
         }
 
     var sintoma: String
@@ -49,10 +56,25 @@ class FormViewModel(private val repository: CitaRepository, private val saved: S
     val error = MutableStateFlow<String?>(null)
     val completed = MutableStateFlow(false)
     val ready = MutableStateFlow(false)
+    val canSave =
+        MediatorLiveData(false).apply {
+            addSource(nombreLive) { value = computeCanSave() }
+            addSource(propietarioLive) { value = computeCanSave() }
+            addSource(telefonoLive) { value = computeCanSave() }
+        }
     private var original: CitaEntity? = null
 
     init {
         loadBreeds()
+    }
+
+    private fun computeCanSave() =
+        ready.value &&
+            !busy.value &&
+            CitaValidation.required(nombre, raza, propietario, telefono)
+
+    fun updateCanSave() {
+        canSave.value = computeCanSave()
     }
 
     fun loadBreeds() {
@@ -75,6 +97,7 @@ class FormViewModel(private val repository: CitaRepository, private val saved: S
         if (ready.value || loadingRecord.value) return
         if (id == 0L) {
             ready.value = true
+            updateCanSave()
             return
         }
         loadingRecord.value = true
@@ -92,6 +115,7 @@ class FormViewModel(private val repository: CitaRepository, private val saved: S
                     saved["initialized"] = true
                 }
                 ready.value = true
+                updateCanSave()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -118,6 +142,7 @@ class FormViewModel(private val repository: CitaRepository, private val saved: S
             return
         }
         busy.value = true
+        updateCanSave()
         // Snapshot inputs: never mix edits made while the request is in flight.
         val n = nombre
         val p = propietario
@@ -135,11 +160,13 @@ class FormViewModel(private val repository: CitaRepository, private val saved: S
                 error.value = "No se guardó la cita. ${e.message ?: "Intenta de nuevo."}"
             } finally {
                 busy.value = false
+                updateCanSave()
             }
         }
     }
 
     companion object {
+        @JvmStatic
         fun breedLabel(path: String) =
             path.replace('/', ' ').replaceFirstChar { it.uppercaseChar() }
     }
