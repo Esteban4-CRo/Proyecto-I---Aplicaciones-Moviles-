@@ -23,7 +23,7 @@ abstract class FormFragment(private val editing: Boolean) : Fragment(R.layout.fr
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val b = DataBindingUtil.bind<FragmentFormBinding>(view)!!
-        val id = if (editing) requireArguments().getLong("citaId") else 0L
+        val id = if (editing) requireArguments().getString("citaId").orEmpty() else ""
         b.lifecycleOwner = viewLifecycleOwner
         b.viewModel = model
         b.editing = editing

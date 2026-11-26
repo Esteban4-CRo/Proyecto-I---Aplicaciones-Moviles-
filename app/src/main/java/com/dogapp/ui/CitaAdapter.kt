@@ -9,15 +9,15 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import coil.transform.CircleCropTransformation
 import com.dogapp.R
-import com.dogapp.data.local.CitaEntity
+import com.dogapp.data.model.Cita
 import com.dogapp.databinding.ItemCitaBinding
 
-class CitaAdapter(private val onClick: (Long) -> Unit) :
-    ListAdapter<CitaEntity, CitaAdapter.Holder>(
-        object : DiffUtil.ItemCallback<CitaEntity>() {
-            override fun areItemsTheSame(old: CitaEntity, new: CitaEntity) = old.id == new.id
+class CitaAdapter(private val onClick: (String) -> Unit) :
+    ListAdapter<Cita, CitaAdapter.Holder>(
+        object : DiffUtil.ItemCallback<Cita>() {
+            override fun areItemsTheSame(old: Cita, new: Cita) = old.id == new.id
 
-            override fun areContentsTheSame(old: CitaEntity, new: CitaEntity) = old == new
+            override fun areContentsTheSame(old: Cita, new: Cita) = old == new
         }
     ) {
     class Holder(val binding: ItemCitaBinding) : RecyclerView.ViewHolder(binding.root)

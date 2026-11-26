@@ -5,7 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dogapp.data.local.CitaEntity
+import com.dogapp.data.model.Cita
 import com.dogapp.repository.*
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
@@ -62,7 +62,7 @@ class FormViewModel(private val repository: CitaRepository, private val saved: S
             addSource(propietarioLive) { value = computeCanSave() }
             addSource(telefonoLive) { value = computeCanSave() }
         }
-    private var original: CitaEntity? = null
+    private var original: Cita? = null
 
     init {
         loadBreeds()
@@ -85,7 +85,7 @@ class FormViewModel(private val repository: CitaRepository, private val saved: S
                 breeds.value = repository.breeds()
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 error.value = "Sin conexión al catálogo. Comprueba internet y pulsa Reintentar."
             } finally {
                 loadingBreeds.value = false
@@ -93,9 +93,9 @@ class FormViewModel(private val repository: CitaRepository, private val saved: S
         }
     }
 
-    fun initialize(id: Long) {
+    fun initialize(id: String) {
         if (ready.value || loadingRecord.value) return
-        if (id == 0L) {
+        if (id.isBlank()) {
             ready.value = true
             updateCanSave()
             return
@@ -126,7 +126,7 @@ class FormViewModel(private val repository: CitaRepository, private val saved: S
         }
     }
 
-    fun save(id: Long) {
+    fun save(id: String) {
         if (busy.value || !ready.value) return
         if (sintoma.isBlank()) {
             error.value = "Selecciona un síntoma"

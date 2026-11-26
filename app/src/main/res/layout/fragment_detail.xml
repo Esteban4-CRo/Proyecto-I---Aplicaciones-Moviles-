@@ -7,7 +7,7 @@
         <import type="com.dogapp.viewmodel.FormViewModel" />
         <variable
             name="cita"
-            type="com.dogapp.data.local.CitaEntity" />
+            type="com.dogapp.data.model.Cita" />
         <variable
             name="isLoading"
             type="Boolean" />
@@ -73,7 +73,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="60dp"
                                 android:gravity="end"
-                                android:text="@{cita != null ? @string/turn(cita.id) : &quot;&quot;}"
+                                android:text="@{cita != null ? @string/turn(cita.turno) : &quot;&quot;}"
                                 android:textColor="#B52D3B"
                                 android:textStyle="bold" />
 

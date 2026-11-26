@@ -17,7 +17,7 @@ class MainActivity : AppCompatActivity(R.layout.activity_main) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Survives rotation, but is intentionally absent from saved state after process death.
+        // Survives rotation, but resets to login on cold process restart.
         if (savedInstanceState != null && !session.authenticated) {
             (supportFragmentManager.findFragmentById(R.id.nav_host) as NavHostFragment)
                 .navController

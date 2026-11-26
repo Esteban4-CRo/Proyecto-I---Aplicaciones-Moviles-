@@ -23,7 +23,7 @@ class DetailFragment : Fragment(R.layout.fragment_detail) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val b = DataBindingUtil.bind<FragmentDetailBinding>(view)!!
-        val id = requireArguments().getLong("citaId")
+        val id = requireArguments().getString("citaId").orEmpty()
         b.lifecycleOwner = viewLifecycleOwner
         b.isLoading = true
         b.actionsEnabled = false

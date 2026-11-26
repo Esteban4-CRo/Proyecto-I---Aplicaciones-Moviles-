@@ -1,7 +1,7 @@
 package com.dogapp.repository
 
-import com.dogapp.data.local.CitaDao
-import com.dogapp.data.local.CitaEntity
+import com.dogapp.data.model.Cita
+import com.dogapp.data.remote.CitaDataSource
 import com.dogapp.data.remote.DogApi
 import java.util.Locale
 
@@ -29,12 +29,12 @@ object CitaValidation {
             telefono.matches(Regex("[0-9]{1,10}"))
 }
 
-class CitaRepository(private val dao: CitaDao, private val api: DogApi) {
-    val citas = dao.observeAll()
+class CitaRepository(private val dataSource: CitaDataSource, private val api: DogApi) {
+    val citas = dataSource.observeAll()
 
-    fun observe(id: Long) = dao.observe(id)
+    fun observe(id: String) = dataSource.observe(id)
 
-    suspend fun get(id: Long) = dao.get(id)
+    suspend fun get(id: String) = dataSource.get(id)
 
     suspend fun breeds(): List<Breed> {
         val response = api.breeds()
@@ -54,13 +54,13 @@ class CitaRepository(private val dao: CitaDao, private val api: DogApi) {
 
     // Fetch before writing: failed network requests never leave a partial appointment.
     suspend fun save(
-        id: Long,
+        id: String,
         nombre: String,
         breed: Breed,
         propietario: String,
         telefono: String,
         sintoma: String,
-    ): Long {
+    ): String {
         require(CitaValidation.valid(nombre, propietario, telefono)) {
             "Revisa los datos del paciente."
         }
@@ -69,7 +69,8 @@ class CitaRepository(private val dao: CitaDao, private val api: DogApi) {
             "Selecciona una raza del listado."
         }
         val previous =
-            if (id != 0L) requireNotNull(dao.get(id)) { "La cita ya no existe." } else null
+            if (id.isNotBlank()) requireNotNull(dataSource.get(id)) { "La cita ya no existe." }
+            else null
         val photo =
             if (previous?.raza == breed.path) previous.imagenUrl
             else {
@@ -80,15 +81,25 @@ class CitaRepository(private val dao: CitaDao, private val api: DogApi) {
                 response.message
             }
         val cita =
-            CitaEntity(id, nombre.trim(), breed.path, propietario.trim(), telefono, sintoma, photo)
-        return if (id == 0L) dao.insert(cita)
+            Cita(
+                id = id,
+                uid = previous?.uid.orEmpty(),
+                turno = previous?.turno ?: 0L,
+                nombre = nombre.trim(),
+                raza = breed.path,
+                propietario = propietario.trim(),
+                telefono = telefono,
+                sintoma = sintoma,
+                imagenUrl = photo,
+            )
+        return if (id.isBlank()) dataSource.insert(cita)
         else {
-            check(dao.update(cita) == 1) { "La cita ya no existe." }
+            dataSource.update(cita)
             id
         }
     }
 
-    suspend fun delete(id: Long) {
-        check(dao.delete(id) == 1) { "La cita ya no existe." }
+    suspend fun delete(id: String) {
+        dataSource.delete(id)
     }
 }

@@ -1,4 +1,4 @@
-<?xml version="1.0" ?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">dogApp</string>
     <string name="brand">DogApp</string>
@@ -6,6 +6,12 @@
     <string name="new_title">Nueva Cita</string>
     <string name="edit_title">Editar Cita</string>
     <string name="back">Volver</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="login">Login</string>
+    <string name="register">Regístrate</string>
+    <string name="login_failed">Login incorrecto</string>
+    <string name="register_failed">Error en el registro</string>
     <string name="pet_name">Nombre de la Mascota</string>
     <string name="breed">Raza</string>
     <string name="owner">Nombre del Propietario</string>
@@ -19,12 +25,6 @@
     <string name="retry">Reintentar</string>
     <string name="empty_title">Una agenda lista para cuidar</string>
     <string name="empty_body">Aún no tienes citas. Agrega tu primer paciente con el botón +.</string>
-    <string name="auth_title">Autenticación con Biometría</string>
-    <string name="auth_subtitle">Ingrese su huella digital</string>
-    <string name="cancel">Cancelar</string>
-    <string name="fingerprint">Ingresar con huella digital</string>
-    <string name="login_hint">Toca la huella para ingresar</string>
-    <string name="login_caption">El cuidado empieza con una buena atención.</string>
     <string name="owner_label">Propietario</string>
     <string name="phone_label">Teléfono</string>
     <string name="photo">Fotografía de la mascota</string>
@@ -34,10 +34,4 @@
     <string name="form_hint">Completa la información para preparar su atención.</string>
     <string name="edit_hint">Actualiza los datos de esta cita. El turno se conserva.</string>
     <string name="breed_hint">Escribe al menos dos letras y elige una raza.</string>
-    <string name="login_error">La huella no fue reconocida. Intenta de nuevo.</string>
-    <string name="no_sensor">Este dispositivo no tiene un sensor biométrico compatible. Usa un dispositivo con huella digital.</string>
-    <string name="no_enrolled">Registra una huella en los ajustes de seguridad del dispositivo para ingresar.</string>
-    <string name="sensor_unavailable">El sensor no está disponible. Intenta de nuevo más tarde.</string>
-    <string name="auth_settings">Abrir ajustes</string>
-    <string name="patient_caption">Ficha del paciente</string>
 </resources>

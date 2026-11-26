@@ -5,7 +5,7 @@
     <data>
         <variable
             name="cita"
-            type="com.dogapp.data.local.CitaEntity" />
+            type="com.dogapp.data.model.Cita" />
     </data>
 
     <com.google.android.material.card.MaterialCardView
@@ -65,7 +65,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top"
-                android:text="@{@string/turn(cita.id)}"
+                android:text="@{@string/turn(cita.turno)}"
                 android:textColor="#B52D3B"
                 android:textSize="12sp"
                 android:textStyle="bold" />

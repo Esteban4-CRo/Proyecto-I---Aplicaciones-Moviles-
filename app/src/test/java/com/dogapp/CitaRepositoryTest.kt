@@ -1,7 +1,6 @@
 package com.dogapp
 
-import com.dogapp.data.local.CitaDao
-import com.dogapp.data.local.CitaEntity
+import com.dogapp.data.model.Cita
 import com.dogapp.data.remote.*
 import com.dogapp.repository.*
 import java.io.IOException
@@ -11,32 +10,32 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Test
 
-class MemoryDao : CitaDao {
-    val rows = MutableStateFlow<List<CitaEntity>>(emptyList())
-    private var next = 1L
+class MemoryCitaDataSource : CitaDataSource {
+    val rows = MutableStateFlow<List<Cita>>(emptyList())
+    private var nextDoc = 1
+    private var nextTurn = 1L
 
     override fun observeAll() = rows
 
-    override fun observe(id: Long) = rows.map { rows -> rows.find { it.id == id } }
+    override fun observe(id: String) = rows.map { list -> list.find { it.id == id } }
 
-    override suspend fun get(id: Long) = rows.value.find { it.id == id }
+    override suspend fun get(id: String) = rows.value.find { it.id == id }
 
-    override suspend fun insert(cita: CitaEntity): Long {
-        val id = next++
-        rows.value += cita.copy(id = id)
+    override suspend fun insert(cita: Cita): String {
+        val id = "doc-${nextDoc++}"
+        val turn = nextTurn++
+        rows.value += cita.copy(id = id, uid = "user-1", turno = turn)
         return id
     }
 
-    override suspend fun update(cita: CitaEntity): Int {
-        if (get(cita.id) == null) return 0
+    override suspend fun update(cita: Cita) {
+        if (get(cita.id) == null) throw IllegalArgumentException("La cita ya no existe.")
         rows.value = rows.value.map { if (it.id == cita.id) cita else it }
-        return 1
     }
 
-    override suspend fun delete(id: Long): Int {
-        val exists = get(id) != null
+    override suspend fun delete(id: String) {
+        if (get(id) == null) throw IllegalArgumentException("La cita ya no existe.")
         rows.value = rows.value.filterNot { it.id == id }
-        return if (exists) 1 else 0
     }
 }
 
@@ -55,18 +54,18 @@ class FakeDogApi : DogApi {
 }
 
 class CitaRepositoryTest {
-    private val dao = MemoryDao()
+    private val dataSource = MemoryCitaDataSource()
     private val api = FakeDogApi()
-    private val repository = CitaRepository(dao, api)
+    private val repository = CitaRepository(dataSource, api)
 
-    private suspend fun save(id: Long = 0, breed: String = "akita", symptom: String = "No come") =
+    private suspend fun save(id: String = "", breed: String = "akita", symptom: String = "No come") =
         repository.save(id, "  Luna  ", Breed(breed, breed), " Ana ", "3001234567", symptom)
 
     @Test
     fun `create stores all fields with generated turn`() = runTest {
         val id = save()
-        val saved = dao.get(id)!!
-        assertEquals(1L, id)
+        val saved = dataSource.get(id)!!
+        assertEquals(1L, saved.turno)
         assertEquals("Luna", saved.nombre)
         assertEquals("Ana", saved.propietario)
         assertEquals("3001234567", saved.telefono)
@@ -77,23 +76,27 @@ class CitaRepositoryTest {
     @Test
     fun `same breed edit keeps turn photo and symptom offline`() = runTest {
         val id = save()
-        val photo = dao.get(id)!!.imagenUrl
+        val original = dataSource.get(id)!!
         api.offline = true
         repository.save(id, "Sol", Breed("akita", "Akita"), "Luis", "123", "No come")
-        assertEquals(id, dao.get(id)!!.id)
-        assertEquals("Sol", dao.get(id)!!.nombre)
-        assertEquals(photo, dao.get(id)!!.imagenUrl)
+        val updated = dataSource.get(id)!!
+        assertEquals(original.turno, updated.turno)
+        assertEquals("Sol", updated.nombre)
+        assertEquals(original.imagenUrl, updated.imagenUrl)
         assertEquals(1, api.calls)
     }
 
     @Test
     fun `breed change replaces image but keeps turn`() = runTest {
         val id = save()
+        val originalTurn = dataSource.get(id)!!.turno
         save(id, "hound/afghan")
-        assertEquals("hound/afghan", dao.get(id)!!.raza)
-        assertEquals("https://images.dog.ceo/hound/afghan/test.jpg", dao.get(id)!!.imagenUrl)
+        val updated = dataSource.get(id)!!
+        assertEquals(originalTurn, updated.turno)
+        assertEquals("hound/afghan", updated.raza)
+        assertEquals("https://images.dog.ceo/hound/afghan/test.jpg", updated.imagenUrl)
         assertEquals(2, api.calls)
-        assertEquals(1, dao.rows.value.size)
+        assertEquals(1, dataSource.rows.value.size)
     }
 
     @Test
@@ -103,19 +106,19 @@ class CitaRepositoryTest {
             save()
             fail("Expected network failure")
         } catch (_: IOException) {}
-        assertTrue(dao.rows.value.isEmpty())
+        assertTrue(dataSource.rows.value.isEmpty())
     }
 
     @Test
     fun `failed edit leaves original intact`() = runTest {
         val id = save()
-        val before = dao.get(id)
+        val before = dataSource.get(id)
         api.offline = true
         try {
             save(id, "beagle")
             fail("Expected network failure")
         } catch (_: IOException) {}
-        assertEquals(before, dao.get(id))
+        assertEquals(before, dataSource.get(id))
     }
 
     @Test
@@ -125,27 +128,28 @@ class CitaRepositoryTest {
             fail("Expected validation failure")
         } catch (_: IllegalArgumentException) {}
         assertEquals(0, api.calls)
-        assertTrue(dao.rows.value.isEmpty())
+        assertTrue(dataSource.rows.value.isEmpty())
     }
 
     @Test
-    fun `deleting removes only selected record and IDs are not reused`() = runTest {
+    fun `deleting removes only selected record and turns are not reused`() = runTest {
         val first = save()
         val second = save()
+        val secondTurn = dataSource.get(second)!!.turno
         repository.delete(first)
         val third = save()
-        assertNull(dao.get(first))
-        assertNotNull(dao.get(second))
-        assertTrue(third > second)
+        assertNull(dataSource.get(first))
+        assertNotNull(dataSource.get(second))
+        assertTrue(dataSource.get(third)!!.turno > secondTurn)
     }
 
     @Test
     fun `missing appointment cannot be recreated by editing`() = runTest {
         try {
-            save(200)
+            save("missing-id")
             fail("Expected missing appointment")
         } catch (_: IllegalArgumentException) {}
-        assertTrue(dao.rows.value.isEmpty())
+        assertTrue(dataSource.rows.value.isEmpty())
     }
 
     @Test

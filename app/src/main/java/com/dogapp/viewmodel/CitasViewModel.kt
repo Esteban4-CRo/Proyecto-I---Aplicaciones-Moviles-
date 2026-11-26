@@ -16,8 +16,8 @@ class CitasViewModel(val repository: CitaRepository) : ViewModel() {
     val deleting = MutableStateFlow(false)
     val deleted = MutableStateFlow(false)
 
-    fun delete(id: Long) {
-        if (deleting.value) return
+    fun delete(id: String) {
+        if (deleting.value || id.isBlank()) return
         deleting.value = true
         viewModelScope.launch {
             try {
@@ -25,7 +25,7 @@ class CitasViewModel(val repository: CitaRepository) : ViewModel() {
                 deleted.value = true
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 error.value = "No se pudo eliminar la cita. Intenta de nuevo."
             } finally {
                 deleting.value = false

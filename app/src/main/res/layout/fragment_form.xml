@@ -12,7 +12,7 @@
             type="Boolean" />
         <variable
             name="citaId"
-            type="Long" />
+            type="String" />
         <variable
             name="isLoading"
             type="Boolean" />

@@ -1,18 +1,45 @@
-<?xml version="1.0" ?>
-<navigation xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/nav_graph" app:startDestination="@id/loginFragment">
-    <fragment android:id="@+id/loginFragment" android:name="com.dogapp.ui.LoginFragment">
-        <action android:id="@+id/login_to_home" app:destination="@id/homeFragment" app:popUpTo="@id/loginFragment" app:popUpToInclusive="true"/>
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/loginFragment">
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.dogapp.ui.LoginFragment">
+        <action
+            android:id="@+id/login_to_home"
+            app:destination="@id/homeFragment"
+            app:popUpTo="@id/loginFragment"
+            app:popUpToInclusive="true" />
     </fragment>
-    <fragment android:id="@+id/homeFragment" android:name="com.dogapp.ui.HomeFragment">
-        <action android:id="@+id/home_to_new" app:destination="@id/newFragment"/>
-        <action android:id="@+id/home_to_detail" app:destination="@id/detailFragment"/>
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.dogapp.ui.HomeFragment">
+        <action
+            android:id="@+id/home_to_new"
+            app:destination="@id/newFragment" />
+        <action
+            android:id="@+id/home_to_detail"
+            app:destination="@id/detailFragment" />
     </fragment>
-    <fragment android:id="@+id/newFragment" android:name="com.dogapp.ui.NewFragment"/>
-    <fragment android:id="@+id/detailFragment" android:name="com.dogapp.ui.DetailFragment">
-        <argument android:name="citaId" app:argType="long"/>
-        <action android:id="@+id/detail_to_edit" app:destination="@id/editFragment"/>
+    <fragment
+        android:id="@+id/newFragment"
+        android:name="com.dogapp.ui.NewFragment" />
+    <fragment
+        android:id="@+id/detailFragment"
+        android:name="com.dogapp.ui.DetailFragment">
+        <argument
+            android:name="citaId"
+            app:argType="string" />
+        <action
+            android:id="@+id/detail_to_edit"
+            app:destination="@id/editFragment" />
     </fragment>
-    <fragment android:id="@+id/editFragment" android:name="com.dogapp.ui.EditFragment">
-        <argument android:name="citaId" app:argType="long"/>
+    <fragment
+        android:id="@+id/editFragment"
+        android:name="com.dogapp.ui.EditFragment">
+        <argument
+            android:name="citaId"
+            app:argType="string" />
     </fragment>
 </navigation>
