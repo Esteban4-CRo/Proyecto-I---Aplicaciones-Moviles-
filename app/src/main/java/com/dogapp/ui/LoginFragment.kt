@@ -3,6 +3,7 @@ package com.dogapp.ui
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -27,6 +28,17 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
         val binding = DataBindingUtil.bind<FragmentLoginBinding>(view)!!
         binding.lifecycleOwner = viewLifecycleOwner
         binding.viewModel = model
+
+        requireActivity()
+            .onBackPressedDispatcher
+            .addCallback(
+                viewLifecycleOwner,
+                object : OnBackPressedCallback(true) {
+                    override fun handleOnBackPressed() {
+                        requireActivity().finish()
+                    }
+                },
+            )
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {

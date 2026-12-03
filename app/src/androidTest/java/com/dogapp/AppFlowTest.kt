@@ -25,7 +25,9 @@ class AppFlowTest {
     @Test
     fun loginFieldsAndValidationFlow() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            onView(withId(R.id.login)).check(matches(isNotEnabled()))
+            onView(withId(R.id.splashAnimation)).check(matches(isDisplayed()))
+            onView(withText(R.string.brand)).check(matches(isDisplayed()))
+            waitUntil { onView(withId(R.id.login)).check(matches(isNotEnabled())) }
             onView(withId(R.id.register)).check(matches(not(isEnabled())))
             onView(withId(R.id.email)).perform(replaceText("vet@dogapp.com"))
             onView(withId(R.id.password)).perform(replaceText("123456"), closeSoftKeyboard())
@@ -49,5 +51,20 @@ class AppFlowTest {
             pressBack()
             onView(withId(R.id.add)).check(matches(isDisplayed()))
         }
+    }
+
+    private fun waitUntil(check: () -> Unit) {
+        val deadline = System.currentTimeMillis() + 8000
+        var last: Throwable? = null
+        while (System.currentTimeMillis() < deadline) {
+            try {
+                check()
+                return
+            } catch (e: Throwable) {
+                last = e
+            }
+            Thread.sleep(100)
+        }
+        throw AssertionError("Screen did not reach expected state", last)
     }
 }

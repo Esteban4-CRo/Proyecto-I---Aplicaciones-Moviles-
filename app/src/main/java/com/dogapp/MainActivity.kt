@@ -17,11 +17,15 @@ class MainActivity : AppCompatActivity(R.layout.activity_main) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Survives rotation, but resets to login on cold process restart.
+        // Survives rotation, but resets to splash/login on cold process restart.
         if (savedInstanceState != null && !session.authenticated) {
-            (supportFragmentManager.findFragmentById(R.id.nav_host) as NavHostFragment)
-                .navController
-                .setGraph(R.navigation.nav_graph)
+            val navController =
+                (supportFragmentManager.findFragmentById(R.id.nav_host) as NavHostFragment)
+                    .navController
+            val currentId = navController.currentDestination?.id
+            if (currentId != null && currentId != R.id.splashFragment && currentId != R.id.loginFragment) {
+                navController.setGraph(R.navigation.nav_graph)
+            }
         }
         val root = findViewById<android.view.View>(R.id.nav_host)
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
