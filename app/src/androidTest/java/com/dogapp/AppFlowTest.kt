@@ -12,8 +12,10 @@ import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.dogapp.data.local.AppDatabase
-import com.dogapp.data.local.CitaEntity
+import com.dogapp.model.AppDatabase
+import com.dogapp.model.CitaEntity
+import com.dogapp.view.MainActivity
+import com.dogapp.viewmodel.SessionViewModel
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Test

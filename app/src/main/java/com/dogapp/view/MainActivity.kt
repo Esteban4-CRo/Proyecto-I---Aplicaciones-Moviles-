@@ -1,16 +1,13 @@
-package com.dogapp
+package com.dogapp.view
 
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.ViewModel
 import androidx.navigation.fragment.NavHostFragment
-
-class SessionViewModel : ViewModel() {
-    var authenticated = false
-}
+import com.dogapp.R
+import com.dogapp.viewmodel.SessionViewModel
 
 class MainActivity : AppCompatActivity(R.layout.activity_main) {
     private val session: SessionViewModel by viewModels()

@@ -1,2 +1,2 @@
 -keepattributes Signature,InnerClasses,EnclosingMethod
--keep class com.dogapp.data.remote.** { *; }
+-keep class com.dogapp.remotedatasource.** { *; }

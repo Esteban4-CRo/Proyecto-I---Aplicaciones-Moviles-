@@ -1,4 +1,4 @@
-package com.dogapp.ui
+package com.dogapp.view
 
 import android.content.Intent
 import android.os.Bundle
@@ -12,8 +12,8 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.dogapp.R
-import com.dogapp.SessionViewModel
 import com.dogapp.databinding.FragmentLoginBinding
+import com.dogapp.viewmodel.SessionViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 

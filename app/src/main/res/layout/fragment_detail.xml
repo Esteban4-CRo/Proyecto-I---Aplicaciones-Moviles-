@@ -7,7 +7,7 @@
         <import type="com.dogapp.viewmodel.FormViewModel" />
         <variable
             name="cita"
-            type="com.dogapp.data.local.CitaEntity" />
+            type="com.dogapp.model.CitaEntity" />
         <variable
             name="isLoading"
             type="Boolean" />

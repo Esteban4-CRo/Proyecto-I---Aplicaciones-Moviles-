@@ -1,4 +1,4 @@
-package com.dogapp.data.remote
+package com.dogapp.remotedatasource
 
 import retrofit2.http.GET
 import retrofit2.http.Path

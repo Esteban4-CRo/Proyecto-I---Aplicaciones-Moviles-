@@ -1,4 +1,4 @@
-package com.dogapp.ui
+package com.dogapp.view
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -9,8 +9,8 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import coil.transform.CircleCropTransformation
 import com.dogapp.R
-import com.dogapp.data.local.CitaEntity
 import com.dogapp.databinding.ItemCitaBinding
+import com.dogapp.model.CitaEntity
 
 class CitaAdapter(private val onClick: (Long) -> Unit) :
     ListAdapter<CitaEntity, CitaAdapter.Holder>(

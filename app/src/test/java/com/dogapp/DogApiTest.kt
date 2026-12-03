@@ -1,6 +1,6 @@
 package com.dogapp
 
-import com.dogapp.data.remote.DogApi
+import com.dogapp.remotedatasource.DogApi
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer

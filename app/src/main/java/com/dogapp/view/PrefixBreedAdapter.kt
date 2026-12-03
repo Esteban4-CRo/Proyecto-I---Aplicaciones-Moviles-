@@ -1,4 +1,4 @@
-package com.dogapp.ui
+package com.dogapp.view
 
 import android.content.Context
 import android.widget.ArrayAdapter

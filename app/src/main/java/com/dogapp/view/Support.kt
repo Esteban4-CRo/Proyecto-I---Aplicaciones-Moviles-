@@ -1,4 +1,4 @@
-package com.dogapp.ui
+package com.dogapp.view
 
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModel

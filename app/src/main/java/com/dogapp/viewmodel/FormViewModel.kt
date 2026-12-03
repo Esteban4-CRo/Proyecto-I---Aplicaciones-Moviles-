@@ -1,15 +1,17 @@
 package com.dogapp.viewmodel
 
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dogapp.data.local.CitaEntity
-import com.dogapp.repository.*
+import com.dogapp.model.Breed
+import com.dogapp.model.CitaEntity
+import com.dogapp.repository.CitaRepository
+import com.dogapp.repository.CitaValidation
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 class FormViewModel(private val repository: CitaRepository, private val saved: SavedStateHandle) :
@@ -17,6 +19,7 @@ class FormViewModel(private val repository: CitaRepository, private val saved: S
     val nombreLive: MutableLiveData<String> = saved.getLiveData("nombre", "")
     val propietarioLive: MutableLiveData<String> = saved.getLiveData("propietario", "")
     val telefonoLive: MutableLiveData<String> = saved.getLiveData("telefono", "")
+    private val razaLive: MutableLiveData<String> = saved.getLiveData("raza", "")
 
     var nombre: String
         get() = nombreLive.value ?: ""
@@ -25,10 +28,9 @@ class FormViewModel(private val repository: CitaRepository, private val saved: S
         }
 
     var raza: String
-        get() = saved["raza"] ?: ""
+        get() = razaLive.value ?: ""
         set(v) {
-            saved["raza"] = v
-            updateCanSave()
+            if (razaLive.value != v) razaLive.value = v
         }
 
     var propietario: String
@@ -49,19 +51,60 @@ class FormViewModel(private val repository: CitaRepository, private val saved: S
             saved["sintoma"] = v
         }
 
-    val breeds = MutableStateFlow<List<Breed>>(emptyList())
-    val loadingBreeds = MutableStateFlow(false)
-    val loadingRecord = MutableStateFlow(false)
-    val busy = MutableStateFlow(false)
-    val error = MutableStateFlow<String?>(null)
-    val completed = MutableStateFlow(false)
-    val ready = MutableStateFlow(false)
-    val canSave =
+    val symptoms: List<String> = CitaValidation.symptoms
+
+    private val _breeds = MutableLiveData<List<Breed>>(emptyList())
+    val breeds: LiveData<List<Breed>> = _breeds
+
+    private val _loadingBreeds = MutableLiveData(false)
+
+    private val _loadingRecord = MutableLiveData(false)
+
+    private val _busy = MutableLiveData(false)
+    val busy: LiveData<Boolean> = _busy
+
+    private val _error = MutableLiveData<String?>(null)
+    val error: LiveData<String?> = _error
+
+    private val _completed = MutableLiveData(false)
+    val completed: LiveData<Boolean> = _completed
+
+    private val _ready = MutableLiveData(false)
+    val ready: LiveData<Boolean> = _ready
+
+    val isLoading: LiveData<Boolean> =
         MediatorLiveData(false).apply {
-            addSource(nombreLive) { value = computeCanSave() }
-            addSource(propietarioLive) { value = computeCanSave() }
-            addSource(telefonoLive) { value = computeCanSave() }
+            val update = {
+                value =
+                    _busy.value == true ||
+                        _loadingBreeds.value == true ||
+                        _loadingRecord.value == true
+            }
+            addSource(_busy) { update() }
+            addSource(_loadingBreeds) { update() }
+            addSource(_loadingRecord) { update() }
         }
+
+    val showRetry: LiveData<Boolean> =
+        MediatorLiveData(false).apply {
+            val update = {
+                value = _loadingBreeds.value != true && _breeds.value.orEmpty().isEmpty()
+            }
+            addSource(_loadingBreeds) { update() }
+            addSource(_breeds) { update() }
+        }
+
+    val canSave: LiveData<Boolean> =
+        MediatorLiveData(false).apply {
+            val update = { value = computeCanSave() }
+            addSource(_ready) { update() }
+            addSource(_busy) { update() }
+            addSource(nombreLive) { update() }
+            addSource(razaLive) { update() }
+            addSource(propietarioLive) { update() }
+            addSource(telefonoLive) { update() }
+        }
+
     private var original: CitaEntity? = null
 
     init {
@@ -69,38 +112,33 @@ class FormViewModel(private val repository: CitaRepository, private val saved: S
     }
 
     private fun computeCanSave() =
-        ready.value &&
-            !busy.value &&
+        _ready.value == true &&
+            _busy.value != true &&
             CitaValidation.required(nombre, raza, propietario, telefono)
 
-    fun updateCanSave() {
-        canSave.value = computeCanSave()
-    }
-
     fun loadBreeds() {
-        if (loadingBreeds.value) return
-        loadingBreeds.value = true
+        if (_loadingBreeds.value == true) return
+        _loadingBreeds.value = true
         viewModelScope.launch {
             try {
-                breeds.value = repository.breeds()
+                _breeds.value = repository.breeds()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error.value = "Sin conexión al catálogo. Comprueba internet y pulsa Reintentar."
+                _error.value = "Sin conexión al catálogo. Comprueba internet y pulsa Reintentar."
             } finally {
-                loadingBreeds.value = false
+                _loadingBreeds.value = false
             }
         }
     }
 
     fun initialize(id: Long) {
-        if (ready.value || loadingRecord.value) return
+        if (_ready.value == true || _loadingRecord.value == true) return
         if (id == 0L) {
-            ready.value = true
-            updateCanSave()
+            _ready.value = true
             return
         }
-        loadingRecord.value = true
+        _loadingRecord.value = true
         viewModelScope.launch {
             try {
                 original = requireNotNull(repository.get(id)) { "La cita ya no existe." }
@@ -114,35 +152,38 @@ class FormViewModel(private val repository: CitaRepository, private val saved: S
                     }
                     saved["initialized"] = true
                 }
-                ready.value = true
-                updateCanSave()
+                _ready.value = true
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error.value = e.message ?: "No se pudo cargar la cita."
+                _error.value = e.message ?: "No se pudo cargar la cita."
             } finally {
-                loadingRecord.value = false
+                _loadingRecord.value = false
             }
         }
     }
 
+    fun retry(id: Long) {
+        loadBreeds()
+        initialize(id)
+    }
+
     fun save(id: Long) {
-        if (busy.value || !ready.value) return
+        if (_busy.value == true || _ready.value != true) return
         if (sintoma.isBlank()) {
-            error.value = "Selecciona un síntoma"
+            _error.value = "Selecciona un síntoma"
             return
         }
         val breed =
-            breeds.value.firstOrNull { it.label.equals(raza.trim(), true) }
+            _breeds.value.orEmpty().firstOrNull { it.label.equals(raza.trim(), true) }
                 ?: original
                     ?.takeIf { breedLabel(it.raza).equals(raza.trim(), true) }
                     ?.let { Breed(it.raza, breedLabel(it.raza)) }
         if (breed == null) {
-            error.value = "Selecciona una raza válida del listado."
+            _error.value = "Selecciona una raza válida del listado."
             return
         }
-        busy.value = true
-        updateCanSave()
+        _busy.value = true
         // Snapshot inputs: never mix edits made while the request is in flight.
         val n = nombre
         val p = propietario
@@ -151,18 +192,25 @@ class FormViewModel(private val repository: CitaRepository, private val saved: S
         viewModelScope.launch {
             try {
                 repository.save(id, n, breed, p, t, s)
-                completed.value = true
+                _completed.value = true
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IOException) {
-                error.value = "No se guardó la cita. Revisa internet e intenta de nuevo."
+                _error.value = "No se guardó la cita. Revisa internet e intenta de nuevo."
             } catch (e: Exception) {
-                error.value = "No se guardó la cita. ${e.message ?: "Intenta de nuevo."}"
+                _error.value = "No se guardó la cita. ${e.message ?: "Intenta de nuevo."}"
             } finally {
-                busy.value = false
-                updateCanSave()
+                _busy.value = false
             }
         }
+    }
+
+    fun clearError() {
+        _error.value = null
+    }
+
+    fun clearCompleted() {
+        _completed.value = false
     }
 
     companion object {

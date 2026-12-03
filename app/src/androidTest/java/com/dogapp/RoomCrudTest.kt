@@ -3,8 +3,8 @@ package com.dogapp
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.dogapp.data.local.AppDatabase
-import com.dogapp.data.local.CitaEntity
+import com.dogapp.model.AppDatabase
+import com.dogapp.model.CitaEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*

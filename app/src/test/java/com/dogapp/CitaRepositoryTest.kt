@@ -1,9 +1,14 @@
 package com.dogapp
 
-import com.dogapp.data.local.CitaDao
-import com.dogapp.data.local.CitaEntity
-import com.dogapp.data.remote.*
-import com.dogapp.repository.*
+import com.dogapp.model.Breed
+import com.dogapp.model.CitaDao
+import com.dogapp.model.CitaEntity
+import com.dogapp.remotedatasource.BreedsResponse
+import com.dogapp.remotedatasource.DogApi
+import com.dogapp.remotedatasource.DogRemoteDataSource
+import com.dogapp.remotedatasource.ImageResponse
+import com.dogapp.repository.CitaRepository
+import com.dogapp.repository.CitaValidation
 import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -57,7 +62,8 @@ class FakeDogApi : DogApi {
 class CitaRepositoryTest {
     private val dao = MemoryDao()
     private val api = FakeDogApi()
-    private val repository = CitaRepository(dao, api)
+    private val remoteDataSource = DogRemoteDataSource(api)
+    private val repository = CitaRepository(dao, remoteDataSource)
 
     private suspend fun save(id: Long = 0, breed: String = "akita", symptom: String = "No come") =
         repository.save(id, "  Luna  ", Breed(breed, breed), " Ana ", "3001234567", symptom)

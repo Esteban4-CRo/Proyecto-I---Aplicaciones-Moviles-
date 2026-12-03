@@ -5,7 +5,7 @@
     <data>
         <variable
             name="cita"
-            type="com.dogapp.data.local.CitaEntity" />
+            type="com.dogapp.model.CitaEntity" />
     </data>
 
     <com.google.android.material.card.MaterialCardView

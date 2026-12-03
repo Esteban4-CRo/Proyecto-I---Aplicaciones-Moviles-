@@ -1,13 +1,10 @@
 package com.dogapp.repository
 
-import com.dogapp.data.local.CitaDao
-import com.dogapp.data.local.CitaEntity
-import com.dogapp.data.remote.DogApi
+import com.dogapp.model.Breed
+import com.dogapp.model.CitaDao
+import com.dogapp.model.CitaEntity
+import com.dogapp.remotedatasource.DogRemoteDataSource
 import java.util.Locale
-
-data class Breed(val path: String, val label: String) {
-    override fun toString() = label
-}
 
 object CitaValidation {
     val symptoms =
@@ -29,7 +26,10 @@ object CitaValidation {
             telefono.matches(Regex("[0-9]{1,10}"))
 }
 
-class CitaRepository(private val dao: CitaDao, private val api: DogApi) {
+class CitaRepository(
+    private val dao: CitaDao,
+    private val remoteDataSource: DogRemoteDataSource,
+) {
     val citas = dao.observeAll()
 
     fun observe(id: Long) = dao.observe(id)
@@ -37,7 +37,7 @@ class CitaRepository(private val dao: CitaDao, private val api: DogApi) {
     suspend fun get(id: Long) = dao.get(id)
 
     suspend fun breeds(): List<Breed> {
-        val response = api.breeds()
+        val response = remoteDataSource.getBreeds()
         check(response.status == "success") { "No se pudo obtener el catálogo de razas." }
         return response.message
             .flatMap { (parent, children) ->
@@ -73,7 +73,7 @@ class CitaRepository(private val dao: CitaDao, private val api: DogApi) {
         val photo =
             if (previous?.raza == breed.path) previous.imagenUrl
             else {
-                val response = api.image(breed.path)
+                val response = remoteDataSource.getRandomImage(breed.path)
                 check(response.status == "success" && response.message.startsWith("https://")) {
                     "No se pudo obtener la foto. Intenta de nuevo."
                 }
