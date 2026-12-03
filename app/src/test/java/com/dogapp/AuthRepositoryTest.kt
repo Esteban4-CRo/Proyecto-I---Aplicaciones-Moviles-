@@ -63,4 +63,22 @@ class AuthRepositoryTest {
         } catch (_: IllegalArgumentException) {}
         assertFalse(repository.isSignedIn())
     }
+
+    @Test
+    fun `signIn accepts 40 char email including spaces and propagates failure`() = runTest {
+        val maxEmail = "vet user ".padEnd(30, 'a') + "@dog.co" // 37 chars <= 40
+        repository.signIn(" $maxEmail ", "123456") // 39 chars total
+        assertTrue(repository.isSignedIn())
+
+        dataSource.shouldFail = true
+        try {
+            repository.signIn("vet@dogapp.com", "123456")
+            fail("Expected login failure")
+        } catch (_: IllegalStateException) {}
+
+        try {
+            repository.signUp("vet@dogapp.com", "123456")
+            fail("Expected register failure")
+        } catch (_: IllegalStateException) {}
+    }
 }

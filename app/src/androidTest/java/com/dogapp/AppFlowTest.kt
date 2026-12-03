@@ -29,8 +29,13 @@ class AppFlowTest {
             onView(withText(R.string.brand)).check(matches(isDisplayed()))
             waitUntil { onView(withId(R.id.login)).check(matches(isNotEnabled())) }
             onView(withId(R.id.register)).check(matches(not(isEnabled())))
+            onView(withId(R.id.email)).perform(replaceText("a".repeat(45)))
+            onView(withId(R.id.email)).check(matches(withText("a".repeat(40))))
+            onView(withId(R.id.login)).check(matches(isNotEnabled()))
+            onView(withId(R.id.register)).check(matches(not(isEnabled())))
             onView(withId(R.id.email)).perform(replaceText("vet@dogapp.com"))
-            onView(withId(R.id.password)).perform(replaceText("123456"), closeSoftKeyboard())
+            onView(withId(R.id.password)).perform(replaceText("12345678"), closeSoftKeyboard())
+            onView(withId(R.id.password)).check(matches(withText("123456")))
             onView(withId(R.id.login)).check(matches(isEnabled()))
             onView(withId(R.id.register)).check(matches(isEnabled()))
 
