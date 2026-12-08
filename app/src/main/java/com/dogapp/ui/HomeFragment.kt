@@ -26,9 +26,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         b.lifecycleOwner = viewLifecycleOwner
         b.isLoading = true
         b.isEmpty = false
-        b.onAddClick = View.OnClickListener { findNavController().navigate(R.id.home_to_new) }
+        b.countText = null
+        b.onAddClick = View.OnClickListener { navigateIfCurrent(R.id.home_to_new) }
         val adapter = CitaAdapter { id ->
-            findNavController().navigate(R.id.home_to_detail, bundleOf("citaId" to id))
+            navigateIfCurrent(R.id.home_to_detail, bundleOf("citaId" to id))
         }
         b.list.layoutManager = LinearLayoutManager(requireContext())
         b.list.adapter = adapter
@@ -36,7 +37,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             .onBackPressedDispatcher
             .addCallback(
                 viewLifecycleOwner,
-                object : OnBackPressedCallback(true) {
+                object : OnBackPressedCallback(enabled = true) {
                     override fun handleOnBackPressed() {
                         requireActivity().moveTaskToBack(true)
                     }
@@ -45,28 +46,44 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
+                    model.loading.collect { isLoading ->
+                        b.isLoading = isLoading
+                    }
+                }
+                launch {
                     model.citas.collect { list ->
-                        b.isLoading = list == null
                         b.isEmpty = list?.isEmpty() == true
                         b.countText =
-                            resources.getQuantityString(
-                                R.plurals.appointments,
-                                list?.size ?: 0,
-                                list?.size ?: 0,
-                            )
+                            if (list.isNullOrEmpty()) {
+                                null
+                            } else {
+                                resources.getQuantityString(
+                                    R.plurals.appointments,
+                                    list.size,
+                                    list.size,
+                                )
+                            }
                         adapter.submitList(list ?: emptyList())
                     }
                 }
                 launch {
-                    model.error.collect {
-                        it?.let { message ->
-                            b.isLoading = false
-                            Snackbar.make(view, message, Snackbar.LENGTH_LONG).show()
-                            model.error.value = null
+                    model.error.collect { message ->
+                        if (message != null) {
+                            Snackbar.make(view, message, Snackbar.LENGTH_LONG)
+                                .setAction(R.string.retry) { model.retry() }
+                                .show()
+                            model.clearError()
                         }
                     }
                 }
             }
+        }
+    }
+
+    private fun navigateIfCurrent(actionId: Int, args: Bundle? = null) {
+        val navController = findNavController()
+        if (navController.currentDestination?.id == R.id.homeFragment) {
+            navController.navigate(actionId, args)
         }
     }
 }

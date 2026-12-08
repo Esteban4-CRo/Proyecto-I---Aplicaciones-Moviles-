@@ -8,5 +8,7 @@
     <color name="muted">#626873</color>
     <color name="white">#FFFFFF</color>
     <color name="line">#D9DCE1</color>
+    <color name="card_stroke">#ECEDEF</color>
+    <color name="turn_accent">#B52D3B</color>
     <color name="auth_disabled">#6A737D</color>
 </resources>

@@ -18,7 +18,7 @@ class CitaAdapter(private val onClick: (String) -> Unit) :
             override fun areItemsTheSame(old: Cita, new: Cita) = old.id == new.id
 
             override fun areContentsTheSame(old: Cita, new: Cita) = old == new
-        }
+        },
     ) {
     class Holder(val binding: ItemCitaBinding) : RecyclerView.ViewHolder(binding.root)
 
@@ -38,7 +38,7 @@ class CitaAdapter(private val onClick: (String) -> Unit) :
             cita = item
             executePendingBindings()
             photo.load(item.imagenUrl) {
-                crossfade(true)
+                crossfade(enable = true)
                 placeholder(R.drawable.dog_head)
                 error(R.drawable.dog_head)
                 transformations(CircleCropTransformation())

@@ -75,7 +75,8 @@
                 android:paddingBottom="8dp"
                 android:text="@{countText}"
                 android:textColor="@color/muted"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:visibility="@{!isLoading &amp;&amp; !isEmpty &amp;&amp; countText != null ? View.VISIBLE : View.GONE}" />
 
             <FrameLayout
                 android:layout_width="match_parent"

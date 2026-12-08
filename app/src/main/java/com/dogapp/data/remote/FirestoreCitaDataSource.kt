@@ -16,7 +16,13 @@ class FirestoreCitaDataSource(
 ) : CitaDataSource {
     override fun observeAll(): Flow<List<Cita>> = callbackFlow {
         var registration: ListenerRegistration? = null
+        var currentUid: String? = null
+        var hasSubscribed = false
+
         fun subscribe(uid: String?) {
+            if (hasSubscribed && uid == currentUid) return
+            hasSubscribed = true
+            currentUid = uid
             registration?.remove()
             registration = null
             if (uid == null) {

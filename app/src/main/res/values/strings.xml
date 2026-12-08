@@ -28,6 +28,7 @@
     <string name="owner_label">Propietario</string>
     <string name="phone_label">Teléfono</string>
     <string name="photo">Fotografía de la mascota</string>
+    <string name="home_turn"># %1$d</string>
     <string name="turn">Turno #%1$d</string>
     <plurals name="appointments"><item quantity="one">%1$d cita en tu agenda</item><item quantity="other">%1$d citas en tu agenda</item></plurals>
     <string name="form_caption">Datos del paciente</string>
